@@ -16,6 +16,36 @@ set(qt_exports
   _Zrs*Q*
 )
 
+# Bare links its own C++ library in place of the one of the platform, which Qt
+# is built against and so is linked as well.
+if(APPLE)
+  set(qt_cxx_library c++)
+elseif(ANDROID)
+  set(qt_cxx_library c++_shared)
+elseif(LINUX)
+  set(qt_cxx_library stdc++)
+else()
+  set(qt_cxx_library)
+endif()
+
+# On iOS, Qt starts UIKit before it calls main(), from an entry point of its own.
+if(IOS)
+  set(qt_entry_point Qt6::EntryPointPrivate)
+else()
+  set(qt_entry_point)
+endif()
+
+# Where bare-build puts the libraries of an app, relative to its executable.
+if(IOS)
+  set(rpath Frameworks)
+elseif(APPLE)
+  set(rpath ../Frameworks)
+elseif(LINUX)
+  set(rpath ../lib)
+else()
+  set(rpath)
+endif()
+
 list(TRANSFORM qt_libraries REPLACE "(.+)" "$<LINK_LIBRARY:WHOLE_ARCHIVE,\\1>" OUTPUT_VARIABLE qt_archives)
 
 add_executable_target(
@@ -28,10 +58,11 @@ add_executable_target(
     rlimit::static
     path::static
     ${qt_archives}
-    c++
+    ${qt_cxx_library}
+    ${qt_entry_point}
   EXPORTS
     ${qt_exports}
-  RPATH ../Frameworks
+  RPATH ${rpath}
   DESTINATION ${target}
   OUTPUT_DIRECTORY bin
   EXPORT OFF

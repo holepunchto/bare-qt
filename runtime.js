@@ -6,12 +6,14 @@ exports.prebuilds = prebuilds
 
 exports.harness = {
   darwin: require.resolve('./harness'),
+  ios: require.resolve('./harness'),
   linux: require.resolve('./harness'),
   win32: require.resolve('./harness')
 }
 
 exports.platforms = {
-  darwin: { minimumVersion: '14.4' }
+  darwin: { minimumVersion: '14.4' },
+  ios: { minimumVersion: '18.0' }
 }
 
 prebuilds['darwin-arm64'] = () => {
@@ -26,6 +28,22 @@ prebuilds['darwin-x64'] = () => {
   return {
     type: 'executable',
     path: require.asset('bare-qt-darwin-x64/runtime', __filename),
+    dependencies: []
+  }
+}
+
+prebuilds['ios-arm64'] = () => {
+  return {
+    type: 'executable',
+    path: require.asset('bare-qt-ios-arm64/runtime', __filename),
+    dependencies: []
+  }
+}
+
+prebuilds['ios-arm64-simulator'] = () => {
+  return {
+    type: 'executable',
+    path: require.asset('bare-qt-ios-arm64-simulator/runtime', __filename),
     dependencies: []
   }
 }
