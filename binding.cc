@@ -520,21 +520,27 @@ bare_qt__from_js(bare_qt_t *addon, js_value_t *value) {
   }
 }
 
-QVariant
-bare_qt__coerce(QObject *object, QVariant value, QMetaType type) {
-  if (type == QMetaType::fromType<QVariant>() || value.metaType() == type) return value;
+bool
+bare_qt__coerce(QObject *object, QVariant &value, QMetaType type) {
+  if (type == QMetaType::fromType<QVariant>() || value.metaType() == type) return true;
 
   if (type == QMetaType::fromType<QJSValue>()) {
     QJSEngine *engine = qjsEngine(object);
 
-    if (engine) return QVariant::fromValue(engine->toScriptValue(value));
+    if (engine) {
+      value = QVariant::fromValue(engine->toScriptValue(value));
+
+      return true;
+    }
   }
 
-  if (!value.isValid()) return QVariant(type);
+  if (!value.isValid()) {
+    value = QVariant(type);
 
-  value.convert(type);
+    return true;
+  }
 
-  return value;
+  return value.convert(type);
 }
 
 bare_qt_t *
@@ -775,9 +781,9 @@ bare_qt_object_set(js_env_t *env, js_callback_info_t *info) {
 
   QMetaProperty property = object->metaObject()->property(index);
 
-  QVariant value = bare_qt__coerce(object, bare_qt__from_js(addon, argv[2]), property.metaType());
+  QVariant value = bare_qt__from_js(addon, argv[2]);
 
-  if (!property.write(object, value)) {
+  if (!bare_qt__coerce(object, value, property.metaType()) || !property.write(object, value)) {
     err = js_throw_errorf(env, "INVALID_PROPERTY_VALUE", "Could not write property '%s' of %s", name.c_str(), object->metaObject()->className());
     assert(err == 0);
   }
@@ -823,7 +829,14 @@ bare_qt_object_invoke(js_env_t *env, js_callback_info_t *info) {
 
     QMetaType type = method.parameterMetaType(i);
 
-    args[i] = bare_qt__coerce(object, bare_qt__from_js(addon, arg), type);
+    args[i] = bare_qt__from_js(addon, arg);
+
+    if (!bare_qt__coerce(object, args[i], type)) {
+      err = js_throw_errorf(env, "INVALID_ARGUMENT", "Argument %u of method '%s' of %s has the wrong type", i, name.c_str(), object->metaObject()->className());
+      assert(err == 0);
+
+      return nullptr;
+    }
 
     pointers[i + 1] = type == QMetaType::fromType<QVariant>() ? &args[i] : args[i].data();
   }

@@ -51,7 +51,8 @@
   "addon": true,
   "scripts": {
     "format": "prettier --write . && lunte --fix",
-    "lint": "prettier --check . && lunte"
+    "lint": "prettier --check . && lunte",
+    "test": "bare-native-test --runtime bare-qt/runtime test.js"
   },
   "repository": {
     "type": "git",
@@ -91,9 +92,11 @@
   },
   "devDependencies": {
     "bare-fs": "^4.8.8",
+    "bare-native-test": "^0.3.1",
+    "bare-tap": "^1.2.0",
     "cmake-bare": "^1.18.0",
     "cmake-fetch": "^1.6.0",
-    "cmake-ports": "file:../cmake-ports",
+    "cmake-ports": "^1.14.0",
     "cmake-prelude": "^0.1.11",
     "lunte": "^1.8.0",
     "prettier": "^3.4.1",
