@@ -1,0 +1,26 @@
+{
+  "name": "bare-qt-darwin-arm64",
+  "version": "0.0.0",
+  "description": "The macOS ARM 64-bit prebuilds for Qt",
+  "exports": {
+    "./package": "./package.json",
+    ".": "./index.js",
+    "./runtime": "./prebuilds/darwin-arm64/bare"
+  },
+  "files": [
+    "NOTICE",
+    "index.js",
+    "prebuilds"
+  ],
+  "addon": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/holepunchto/bare-qt.git"
+  },
+  "author": "Holepunch",
+  "license": "Apache-2.0",
+  "bugs": {
+    "url": "https://github.com/holepunchto/bare-qt/issues"
+  },
+  "homepage": "https://github.com/holepunchto/bare-qt"
+}

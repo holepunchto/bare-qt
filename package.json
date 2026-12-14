@@ -1,0 +1,102 @@
+{
+  "name": "bare-qt",
+  "version": "0.0.0",
+  "description": "Qt Quick bindings and runtime for Bare",
+  "exports": {
+    "./package": "./package.json",
+    ".": "./index.js",
+    "./runtime": "./runtime.js",
+    "./*": "./lib/*.js"
+  },
+  "imports": {
+    "#binding": {
+      "android": {
+        "arm": "bare-qt-android-arm",
+        "arm64": "bare-qt-android-arm64",
+        "ia32": "bare-qt-android-ia32",
+        "x64": "bare-qt-android-x64"
+      },
+      "darwin": {
+        "arm64": "bare-qt-darwin-arm64",
+        "x64": "bare-qt-darwin-x64"
+      },
+      "ios": {
+        "arm64": {
+          "simulator": "bare-qt-ios-arm64-simulator",
+          "default": "bare-qt-ios-arm64"
+        }
+      },
+      "linux": {
+        "arm64": "bare-qt-linux-arm64",
+        "x64": "bare-qt-linux-x64"
+      },
+      "win32": {
+        "arm64": "bare-qt-win32-arm64",
+        "x64": "bare-qt-win32-x64"
+      }
+    }
+  },
+  "files": [
+    "index.js",
+    "binding.cc",
+    "binding.js",
+    "runtime.js",
+    "harness.js",
+    "CMakeLists.txt",
+    "lib"
+  ],
+  "workspaces": [
+    "npm/*"
+  ],
+  "addon": true,
+  "scripts": {
+    "format": "prettier --write . && lunte --fix",
+    "lint": "prettier --check . && lunte"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/holepunchto/bare-qt.git"
+  },
+  "author": "Holepunch",
+  "license": "Apache-2.0",
+  "bugs": {
+    "url": "https://github.com/holepunchto/bare-qt/issues"
+  },
+  "homepage": "https://github.com/holepunchto/bare-qt#readme",
+  "dependencies": {
+    "bare-events": "^2.10.3",
+    "require-asset": "^1.1.0"
+  },
+  "optionalDependencies": {
+    "bare-qt-android-arm": "0.0.0",
+    "bare-qt-android-arm64": "0.0.0",
+    "bare-qt-android-ia32": "0.0.0",
+    "bare-qt-android-x64": "0.0.0",
+    "bare-qt-darwin-arm64": "0.0.0",
+    "bare-qt-darwin-x64": "0.0.0",
+    "bare-qt-ios-arm64": "0.0.0",
+    "bare-qt-ios-arm64-simulator": "0.0.0",
+    "bare-qt-linux-arm64": "0.0.0",
+    "bare-qt-linux-x64": "0.0.0",
+    "bare-qt-win32-arm64": "0.0.0",
+    "bare-qt-win32-x64": "0.0.0"
+  },
+  "peerDependencies": {
+    "bare-build": "^2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "bare-build": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "bare-fs": "^4.8.8",
+    "cmake-bare": "^1.18.0",
+    "cmake-fetch": "^1.6.0",
+    "cmake-ports": "file:../cmake-ports",
+    "cmake-prelude": "^0.1.11",
+    "lunte": "^1.8.0",
+    "prettier": "^3.4.1",
+    "prettier-config-holepunch": "^2.0.0"
+  }
+}

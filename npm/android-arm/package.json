@@ -1,0 +1,26 @@
+{
+  "name": "bare-qt-android-arm",
+  "version": "0.0.0",
+  "description": "The Android ARM 32-bit prebuilds for Qt",
+  "exports": {
+    "./package": "./package.json",
+    ".": "./index.js",
+    "./runtime": "./prebuilds/android-arm/bare"
+  },
+  "files": [
+    "NOTICE",
+    "index.js",
+    "prebuilds"
+  ],
+  "addon": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/holepunchto/bare-qt.git"
+  },
+  "author": "Holepunch",
+  "license": "Apache-2.0",
+  "bugs": {
+    "url": "https://github.com/holepunchto/bare-qt/issues"
+  },
+  "homepage": "https://github.com/holepunchto/bare-qt"
+}
