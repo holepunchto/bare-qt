@@ -2,6 +2,14 @@ include_guard(GLOBAL)
 
 include("${CMAKE_CURRENT_LIST_DIR}/../qt.cmake")
 
+# Qt finds the X11 and Wayland libraries through pkg-config, and elsewhere it
+# would only find libraries from outside the build, such as those of Homebrew.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  set(qtbase_pkg_config ON)
+else()
+  set(qtbase_pkg_config OFF)
+endif()
+
 declare_port(
   "github:qt/qtbase@${qt_version}"
   qtbase
@@ -15,10 +23,10 @@ declare_port(
     -DFEATURE_testlib=OFF
     -DFEATURE_network=OFF
     -DFEATURE_dbus=OFF
+    -DFEATURE_pkg_config=${qtbase_pkg_config}
     -DFEATURE_icu=OFF
     -DFEATURE_glib=OFF
     -DFEATURE_openssl=OFF
-    -DFEATURE_pkg_config=OFF
     -DFEATURE_zstd=OFF
 
     -DFEATURE_system_pcre2=OFF

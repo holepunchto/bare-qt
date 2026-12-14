@@ -4,9 +4,13 @@
 #include <path.h>
 #include <rlimit.h>
 #include <signal.h>
+#include <stdlib.h>
 #include <string>
-#include <unistd.h>
 #include <uv.h>
+
+#ifndef _WIN32
+#include <unistd.h>
+#endif
 
 #include <QGuiApplication>
 #include <QSocketNotifier>
@@ -76,12 +80,32 @@ bare__resource(const char *name) {
   char resource[4096];
   len = sizeof(resource);
 
+#if defined(Q_OS_MACOS)
   err = path_join(
     (const char *[]) {bin, "..", "..", "Resources", name, nullptr},
     resource,
     &len,
     path_behavior_system
   );
+#elif defined(Q_OS_LINUX)
+  size_t dir;
+  err = path_dirname(bin, &dir, path_behavior_system);
+  assert(err == 0);
+
+  err = path_join(
+    (const char *[]) {bin, "..", "..", "share", &bin[dir], name, nullptr},
+    resource,
+    &len,
+    path_behavior_system
+  );
+#else
+  err = path_join(
+    (const char *[]) {bin, "..", name, nullptr},
+    resource,
+    &len,
+    path_behavior_system
+  );
+#endif
   assert(err == 0);
 
   return std::string(resource, len);
@@ -115,7 +139,7 @@ bare__launch(void) {
   err = bare_load(bare, bare__resource("app.bundle").c_str(), nullptr, nullptr);
   (void) err;
 
-  bare__poll = new QSocketNotifier(bare__loop->backend_fd, QSocketNotifier::Read);
+  bare__poll = new QSocketNotifier(uv_backend_fd(bare__loop), QSocketNotifier::Read);
 
   QObject::connect(bare__poll, &QSocketNotifier::activated, bare__run);
 
@@ -215,7 +239,7 @@ main(int argc, char *argv[]) {
     err = bare_teardown(bare, UV_RUN_DEFAULT, &exit_code);
     assert(err == 0);
 
-    if (exit_code != 0) _exit(exit_code);
+    if (exit_code != 0) _Exit(exit_code);
   }
 
   err = uv_async_init(bare__loop, &bare__shutdown, bare__on_shutdown);
