@@ -60,6 +60,8 @@ jobs:
       - uses: holepunchto/actions/setup-qt@v1
         with:
           dev: true
+      - uses: holepunchto/actions/setup-java@v1
+        if: ${{ matrix.platform == 'android' }}
       - uses: holepunchto/actions/compile-prebuilds@v1
         with:
           platform: ${{ matrix.platform }}
