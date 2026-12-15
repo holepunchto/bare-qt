@@ -61,6 +61,11 @@ set(qt_host_args
 
 set(qt_args ${qt_common_args})
 
+# Qt for Android builds its Java classes against the Android SDK.
+if(ANDROID)
+  list(APPEND qt_args "-DANDROID_SDK_ROOT=${ANDROID_HOME}")
+endif()
+
 if(CMAKE_SYSTEM_NAME STREQUAL CMAKE_HOST_SYSTEM_NAME AND CMAKE_SYSTEM_PROCESSOR STREQUAL CMAKE_HOST_SYSTEM_PROCESSOR)
   qt_native_toolchain(qt_toolchain "${CMAKE_TOOLCHAIN_FILE}")
 
