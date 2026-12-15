@@ -1,0 +1,32 @@
+diff --git a/src/corelib/CMakeLists.txt b/src/corelib/CMakeLists.txt
+index bbcd79a..de050f2 100644
+--- a/src/corelib/CMakeLists.txt
++++ b/src/corelib/CMakeLists.txt
+@@ -991,11 +991,6 @@ qt_internal_extend_target(Core CONDITION WASM
+         text/qlocale_wasm.cpp
+ )
+ 
+-qt_internal_extend_target(Core CONDITION MSVC AND CLANG
+-    LIBRARIES
+-        clang_rt.builtins-$<IF:$<STREQUAL:${TEST_architecture_arch},arm64>,aarch64,x86_64>
+-)
+-
+ qt_internal_extend_target(Core CONDITION QT_FEATURE_icu
+     SOURCES
+         text/qcollator_icu.cpp
+diff --git a/src/tools/bootstrap/CMakeLists.txt b/src/tools/bootstrap/CMakeLists.txt
+index e79c782..57db5a3 100644
+--- a/src/tools/bootstrap/CMakeLists.txt
++++ b/src/tools/bootstrap/CMakeLists.txt
+@@ -120,11 +120,6 @@ qt_internal_extend_target(Bootstrap CONDITION WIN32
+         user32
+ )
+ 
+-qt_internal_extend_target(Bootstrap CONDITION MSVC AND CLANG
+-    LIBRARIES
+-        clang_rt.builtins-$<IF:$<STREQUAL:${TEST_architecture_arch},arm64>,aarch64,x86_64>
+-)
+-
+ qt_internal_extend_target(Bootstrap CONDITION APPLE
+     SOURCES
+         ../../corelib/kernel/qcore_foundation.mm

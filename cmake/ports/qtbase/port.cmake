@@ -18,6 +18,10 @@ declare_port(
   "github:qt/qtbase@${qt_version}"
   qtbase
   IMMEDIATE
+  # Qt links the builtins of clang-cl by a name that the LLVM of the toolchain
+  # doesn't use, and the toolchain already links them.
+  PATCHES
+    clang-builtins.patch
   ARGS
     ${qt_args}
     ${qtbase_features}

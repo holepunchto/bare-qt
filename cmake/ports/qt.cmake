@@ -21,6 +21,9 @@ set(qtbase_features
   -DFEATURE_openssl=OFF
   -DFEATURE_zstd=OFF
 
+  # The Windows deployment tool needs the network module.
+  -DFEATURE_windeployqt=OFF
+
   -DFEATURE_system_pcre2=OFF
   -DFEATURE_system_harfbuzz=OFF
   -DFEATURE_system_freetype=OFF
