@@ -4,15 +4,12 @@
   "description": "The Android Intel 64-bit prebuilds for Qt",
   "exports": {
     "./package": "./package.json",
-    ".": "./index.js",
     "./runtime": "./prebuilds/android-x64/bare"
   },
   "files": [
     "NOTICE",
-    "index.js",
     "prebuilds"
   ],
-  "addon": true,
   "repository": {
     "type": "git",
     "url": "git+https://github.com/holepunchto/bare-qt.git"

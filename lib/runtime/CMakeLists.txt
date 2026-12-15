@@ -1,21 +1,3 @@
-# Every symbol of Qt is exported, as the addon resolves Qt from the runtime.
-set(qt_exports
-  _ZN?Q*
-  _ZN??Q*
-  _ZNK?Q*
-  _ZNK??Q*
-  _ZTV?Q*
-  _ZTV??Q*
-  _ZTI?Q*
-  _ZTI??Q*
-  _ZTS?Q*
-  _ZTS??Q*
-  _Z?q*
-  _Z??q*
-  _Zls*Q*
-  _Zrs*Q*
-)
-
 # Bare links its own C++ library in place of the one of the platform, which Qt
 # is built against and so is linked as well.
 if(APPLE)
@@ -46,22 +28,19 @@ else()
   set(rpath)
 endif()
 
-list(TRANSFORM qt_libraries REPLACE "(.+)" "$<LINK_LIBRARY:WHOLE_ARCHIVE,\\1>" OUTPUT_VARIABLE qt_archives)
-
 add_executable_target(
   bare_runtime
   SOURCES
     runtime.cc
+    ../../binding.cc
   LINK
     $<LINK_LIBRARY:WHOLE_ARCHIVE,bare::static>
     bare::exports
     rlimit::static
     path::static
-    ${qt_archives}
+    ${qt_libraries}
     ${qt_cxx_library}
     ${qt_entry_point}
-  EXPORTS
-    ${qt_exports}
   RPATH ${rpath}
   DESTINATION ${target}
   OUTPUT_DIRECTORY bin
@@ -72,6 +51,18 @@ set_target_properties(
   bare_runtime_executable
   PROPERTIES
   OUTPUT_NAME bare
+)
+
+bare_module_target("${PROJECT_SOURCE_DIR}" module NAME name VERSION version HASH hash)
+
+# The addon is linked into the runtime, where it registers itself before main()
+# is called, which spares the runtime from exporting Qt to it.
+target_compile_definitions(
+  bare_runtime_executable
+  PRIVATE
+    BARE_MODULE_NAME="${name}@${version}"
+    BARE_MODULE_REGISTER_CONSTRUCTOR
+    BARE_MODULE_CONSTRUCTOR_VERSION=${hash}
 )
 
 # The QML import scanner reads every QML file in the directory of the target,

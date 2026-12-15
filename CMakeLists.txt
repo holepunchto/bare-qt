@@ -38,13 +38,4 @@ set(qt_libraries Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick)
 
 bare_target(target)
 
-add_bare_module(
-  bare_qt
-  NAME bare-qt-${target}
-  SOURCES
-    binding.cc
-  LINK
-    $<COMPILE_ONLY:Qt6::Quick>
-)
-
 add_subdirectory(lib/runtime)
