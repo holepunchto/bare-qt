@@ -61,9 +61,10 @@ set(qt_host_args
 
 set(qt_args ${qt_common_args})
 
-# Qt for Android builds its Java classes against the Android SDK.
+# Qt for Android builds its Java classes against the Android SDK, and lets
+# Gradle download what that build needs only when asked to.
 if(ANDROID)
-  list(APPEND qt_args "-DANDROID_SDK_ROOT=${ANDROID_HOME}")
+  list(APPEND qt_args "-DANDROID_SDK_ROOT=${ANDROID_HOME}" -DQT_ALLOW_DOWNLOAD=ON)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL CMAKE_HOST_SYSTEM_NAME AND CMAKE_SYSTEM_PROCESSOR STREQUAL CMAKE_HOST_SYSTEM_PROCESSOR)
