@@ -10,6 +10,8 @@ declare_port(
   qtdeclarative_host
   IMMEDIATE
   HOST
+  # Its only submodule is a test suite with paths too long for Windows.
+  SUBMODULES OFF
   ARGS
     ${qt_host_args}
 

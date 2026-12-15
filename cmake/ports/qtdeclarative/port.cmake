@@ -15,6 +15,8 @@ declare_port(
   "github:qt/qtdeclarative@${qt_version}"
   qtdeclarative
   IMMEDIATE
+  # Its only submodule is a test suite with paths too long for Windows.
+  SUBMODULES OFF
   ARGS
     ${qt_args}
 
