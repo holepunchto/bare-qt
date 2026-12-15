@@ -98,6 +98,7 @@
     "cmake-fetch": "^1.6.0",
     "cmake-ports": "^1.15.0",
     "cmake-prelude": "^0.1.11",
+    "cmake-toolchains": "^2.4.3",
     "lunte": "^1.8.0",
     "prettier": "^3.4.1",
     "prettier-config-holepunch": "^2.0.0"

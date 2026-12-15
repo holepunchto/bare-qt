@@ -4,6 +4,7 @@ find_package(cmake-bare REQUIRED PATHS node_modules/cmake-bare)
 find_package(cmake-fetch REQUIRED PATHS node_modules/cmake-fetch)
 find_package(cmake-ports REQUIRED PATHS node_modules/cmake-ports)
 find_package(cmake-prelude REQUIRED PATHS node_modules/cmake-prelude)
+find_package(cmake-toolchains REQUIRED PATHS node_modules/cmake-toolchains)
 
 project(bare_qt C CXX)
 

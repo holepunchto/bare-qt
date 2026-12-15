@@ -37,9 +37,11 @@ jobs:
           - os: macos-15
             platform: darwin
             arch: arm64
+            flags: --minimum-version 14.4
           - os: macos-15
             platform: ios
             arch: arm64
+            flags: --minimum-version 18.0
           - os: windows-2025
             platform: win32
             arch: x64

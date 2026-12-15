@@ -30,10 +30,30 @@ set(qtbase_features
   -DFEATURE_system_libb2=OFF
 )
 
+# Qt takes a toolchain file that names a system to mean cross compiling, which
+# needs a build of Qt for the host to provide its tools. A build that the host
+# can run therefore takes the same toolchain without the name of its system.
+function(qt_native_toolchain result toolchain)
+  cmake_path(GET toolchain FILENAME name)
+
+  set(path "${CMAKE_BINARY_DIR}/_qt/native-${name}")
+
+  file(CONFIGURE
+    OUTPUT "${path}"
+    CONTENT "include([==[@toolchain@]==])\n\nunset(CMAKE_SYSTEM_NAME)\nunset(CMAKE_SYSTEM_PROCESSOR)\n"
+    @ONLY
+  )
+
+  set(${result} "${path}" PARENT_SCOPE)
+endfunction()
+
+qt_native_toolchain(qt_host_toolchain "${CMAKE_HOST_TOOLCHAIN_FILE}")
+
 # The build of Qt for the host only provides the tools that a cross build of Qt
 # runs, which don't need its platform plugins.
 set(qt_host_args
   ${qt_common_args}
+  "-DCMAKE_TOOLCHAIN_FILE=${qt_host_toolchain}"
 )
 
 set(qt_args
@@ -44,14 +64,10 @@ set(qt_args
   -DFEATURE_reduce_exports=OFF
 )
 
-if(APPLE AND NOT IOS)
-  list(APPEND qt_args -DCMAKE_OSX_DEPLOYMENT_TARGET=14.4)
-endif()
-
-# Qt takes a toolchain file to mean cross compiling, which needs a build of Qt
-# for the host to provide its tools, so a build for the host goes without one.
 if(CMAKE_SYSTEM_NAME STREQUAL CMAKE_HOST_SYSTEM_NAME AND CMAKE_SYSTEM_PROCESSOR STREQUAL CMAKE_HOST_SYSTEM_PROCESSOR)
-  list(APPEND qt_args -UCMAKE_TOOLCHAIN_FILE)
+  qt_native_toolchain(qt_toolchain "${CMAKE_TOOLCHAIN_FILE}")
+
+  list(APPEND qt_args "-DCMAKE_TOOLCHAIN_FILE=${qt_toolchain}")
 
   set(qt_cross OFF)
 else()
