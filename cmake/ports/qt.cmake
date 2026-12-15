@@ -36,21 +36,51 @@ set(qtbase_features
 # Qt takes a toolchain file that names a system to mean cross compiling, which
 # needs a build of Qt for the host to provide its tools. A build that the host
 # can run therefore takes the same toolchain without the name of its system.
-function(qt_native_toolchain result toolchain)
+function(qt_toolchain result kind toolchain)
   cmake_path(GET toolchain FILENAME name)
 
-  set(path "${CMAKE_BINARY_DIR}/_qt/native-${name}")
+  set(path "${CMAKE_BINARY_DIR}/_qt/${kind}-${name}")
 
-  file(CONFIGURE
-    OUTPUT "${path}"
-    CONTENT "include([==[@toolchain@]==])\n\nunset(CMAKE_SYSTEM_NAME)\nunset(CMAKE_SYSTEM_PROCESSOR)\n"
-    @ONLY
-  )
+  if(kind STREQUAL "host" OR NOT qt_cross)
+    set(native ON)
+  else()
+    set(native OFF)
+  endif()
+
+  # Qt for the target is built against the C++ library of Bare, which the
+  # runtime links already.
+  if(kind STREQUAL "host")
+    set(cxx_flags)
+    set(cxx_link_flags)
+  else()
+    find_package(c++ REQUIRED CONFIG)
+
+    get_target_property(cxx_include c++::headers INTERFACE_INCLUDE_DIRECTORIES)
+    get_target_property(cxx_library c++::static IMPORTED_LOCATION)
+
+    set(cxx_flags "-nostdinc++ \"-I${cxx_include}\"")
+    set(cxx_link_flags "\"${cxx_library}\"")
+
+    # An MSVC target is linked by the linker itself, which takes no C++ library
+    # of its own.
+    if(NOT WIN32)
+      string(APPEND cxx_link_flags " -nostdlib++")
+    endif()
+  endif()
+
+  configure_file("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/qt-toolchain.cmake.in" "${path}" @ONLY)
 
   set(${result} "${path}" PARENT_SCOPE)
 endfunction()
 
-qt_native_toolchain(qt_host_toolchain "${CMAKE_HOST_TOOLCHAIN_FILE}")
+if(CMAKE_SYSTEM_NAME STREQUAL CMAKE_HOST_SYSTEM_NAME AND CMAKE_SYSTEM_PROCESSOR STREQUAL CMAKE_HOST_SYSTEM_PROCESSOR)
+  set(qt_cross OFF)
+else()
+  set(qt_cross ON)
+endif()
+
+qt_toolchain(qt_host_toolchain host "${CMAKE_HOST_TOOLCHAIN_FILE}")
+qt_toolchain(qt_toolchain target "${CMAKE_TOOLCHAIN_FILE}")
 
 # The build of Qt for the host only provides the tools that a cross build of Qt
 # runs, which don't need its platform plugins.
@@ -65,14 +95,6 @@ set(qt_args
   # The runtime exports Qt for the addon to resolve, and a static build would
   # otherwise hide every symbol of it.
   -DFEATURE_reduce_exports=OFF
+
+  "-DCMAKE_TOOLCHAIN_FILE=${qt_toolchain}"
 )
-
-if(CMAKE_SYSTEM_NAME STREQUAL CMAKE_HOST_SYSTEM_NAME AND CMAKE_SYSTEM_PROCESSOR STREQUAL CMAKE_HOST_SYSTEM_PROCESSOR)
-  qt_native_toolchain(qt_toolchain "${CMAKE_TOOLCHAIN_FILE}")
-
-  list(APPEND qt_args "-DCMAKE_TOOLCHAIN_FILE=${qt_toolchain}")
-
-  set(qt_cross OFF)
-else()
-  set(qt_cross ON)
-endif()
